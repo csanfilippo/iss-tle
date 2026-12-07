@@ -1,0 +1,32 @@
+# Copy into csanfilippo/iss-tle. It fails, and GitHub emails whoever last edited the schedule,
+# when the published TLE goes stale: the sign that the Raspberry Pi stopped publishing.
+name: TLE freshness
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail when the published TLE's epoch is more than 36 hours old
+        # Reads the file through the same URL the app uses, so a broken URL fails too.
+        run: |
+          curl --fail --silent --show-error https://raw.githubusercontent.com/csanfilippo/iss-tle/main/iss.tle |
+            python3 -c '
+          import sys
+          from datetime import datetime, timedelta, timezone
+
+          epoch = sys.stdin.read().splitlines()[1][18:32]
+          # Two-digit TLE years 00-56 are 20xx; the ISS will not outlive that.
+          year, day = 2000 + int(epoch[:2]), float(epoch[2:])
+          epoch_date = datetime(year, 1, 1, tzinfo=timezone.utc) + timedelta(days=day - 1)
+          age = datetime.now(timezone.utc) - epoch_date
+
+          print(f"TLE epoch {epoch_date:%Y-%m-%d %H:%M} UTC, {age.total_seconds() / 3600:.1f} hours old")
+          sys.exit(1 if age > timedelta(hours=36) else 0)
+          '
