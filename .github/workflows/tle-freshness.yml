@@ -1,5 +1,5 @@
 # Copy into csanfilippo/iss-tle. It fails, and GitHub emails whoever last edited the schedule,
-# when the published TLE goes stale: the sign that the Raspberry Pi stopped publishing.
+# when the published TLE goes stale: the sign that publish-tle.yml stopped publishing.
 name: TLE freshness
 
 on:
