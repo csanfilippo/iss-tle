@@ -1,11 +1,12 @@
-# Copy into csanfilippo/iss-tle. Every 2 hours it downloads CelesTrak's ISS TLE and commits it to iss.tle when it
+# Copy into csanfilippo/iss-tle. Every hour it downloads CelesTrak's ISS TLE and commits it to iss.tle when it
 # changed. The app downloads that file instead of calling CelesTrak.
 name: Publish TLE
 
 on:
   schedule:
-    # CelesTrak updates GP data every 2 hours, so running more often gains nothing.
-    - cron: '47 */2 * * *'
+    # CelesTrak updates GP data every 2 hours, but GitHub skips many scheduled runs, so try every hour. Each run
+    # usually gets a different runner address, so CelesTrak's limit on repeat downloads rarely refuses one.
+    - cron: '47 * * * *'
   workflow_dispatch:
 
 permissions:
